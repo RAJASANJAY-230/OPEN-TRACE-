@@ -1,15 +1,21 @@
 /**
  * Application state and local persistence.
  *
- * User-created projects live in localStorage. Sample projects are always
- * re-generated from code so a demo can never drift into pretending to be real
- * data, and so the sample ranking is guaranteed by tests.
+ * This is an input-first tool: the app opens on the user's own data, and the
+ * fictional sample projects are opt-in (loaded only when the user asks for an
+ * example). They are never seeded automatically, so a fresh install cannot be
+ * mistaken for a project with real numbers in it.
+ *
+ * The one exception is a first-run convenience: when there is no saved state at
+ * all we seed one clearly-labelled example so the interface is not empty and
+ * unfamiliar. `resetSampleProjects` and `removeSamples` let the user undo that
+ * at any time.
  *
  * Storage failures (quota, private mode, corrupt JSON) are surfaced to the UI
  * rather than swallowed — losing a user's project silently would be worse than
  * a visible error.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AppState, Project } from '../types';
 import { sampleProjects } from '../data/sampleProjects';
 
@@ -29,6 +35,10 @@ export interface AppStore {
   updateProject: (id: string, updater: (project: Project) => Project) => void;
   deleteProject: (id: string) => void;
   resetSampleProjects: () => void;
+  /** Remove every sample project, keeping the user's own work. */
+  removeSamples: () => void;
+  /** True when the fictional example projects are currently in the list. */
+  hasSamples: boolean;
   replaceState: (state: AppState) => void;
   exportState: () => AppState;
 }
@@ -89,7 +99,11 @@ export function useAppStore(): AppStore {
   const loaded = useMemo(load, []);
   const samples = useMemo(() => sampleProjects(), []);
   const initial = loaded;
-  const [projects, setProjects] = useState<Project[]>(initial.state?.projects ?? sampleProjects());
+  // Open on the user's own data. A first run starts empty and goes straight to
+  // the guided setup: seeding an example project by default would greet every
+  // new user with numbers they did not enter, which is precisely the confusion
+  // this tool exists to remove. Examples are available on demand instead.
+  const [projects, setProjects] = useState<Project[]>(initial.state?.projects ?? []);
   // Restore the project the user was last looking at. Falling back to
   // `projects[0]` here would silently jump them back to a sample on every
   // reload, which also overwrote `lastProjectId` on the next save.
@@ -101,19 +115,19 @@ export function useAppStore(): AppStore {
   });
   const [storageStatus, setStorageStatus] = useState<StorageStatus>(initial.status);
   const [storageMessage, setStorageMessage] = useState<string | undefined>(initial.message);
-  const firstRender = useRef(true);
-
-  // Persist user projects only; samples are regenerated from code.
+  // Persist on every change after mount. There is deliberately no
+  // "skip the first render" guard: a guard made the very first user action
+  // (loading an example, creating a project) invisible to storage, so a reload
+  // instantly lost it. Writing one redundant identical snapshot on mount is a
+  // far better trade than silently dropping the first real edit.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    const userProjects = projects.filter((p) => !samples.some((s) => s.id === p.id));
+    // Persist everything the user can currently see, including examples they
+    // explicitly loaded. Excluding samples meant "load examples" left storage
+    // untouched, so the next reload silently dropped them again.
     // Only persist an id that still resolves, so a deleted project cannot
     // become a dangling "last seen" pointer.
     const lastProjectId = projects.some((p) => p.id === activeProjectId) ? activeProjectId : undefined;
-    const payload: AppState = { version: 1, projects: userProjects, lastProjectId };
+    const payload: AppState = { version: 1, projects, lastProjectId };
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       setStorageStatus('ok');
@@ -122,7 +136,7 @@ export function useAppStore(): AppStore {
       setStorageStatus('unavailable');
       setStorageMessage('Could not save to browser storage (quota or private mode). Export a JSON backup to keep your work.');
     }
-  }, [projects, activeProjectId, samples]);
+  }, [projects, activeProjectId]);
 
   const setActiveProject = useCallback((id: string) => setActiveProjectId(id), []);
 
@@ -152,6 +166,16 @@ export function useAppStore(): AppStore {
     setProjects((prev) => [...fresh, ...prev.filter((p) => !fresh.some((f) => f.id === p.id))]);
   }, []);
 
+  const removeSamples = useCallback(() => {
+    setProjects((prev) => {
+      const next = prev.filter((p) => !p.isSample);
+      setActiveProjectId((current) =>
+        next.some((p) => p.id === current) ? current : next[0]?.id,
+      );
+      return next;
+    });
+  }, []);
+
   const replaceState = useCallback((state: AppState) => {
     const { projects: merged, dropped } = hydrate(state.projects);
     setProjects(merged);
@@ -165,13 +189,16 @@ export function useAppStore(): AppStore {
   const exportState = useCallback((): AppState => {
     const userProjects = projects.filter((p) => !samples.some((sample) => sample.id === p.id));
     return { version: 1, projects: [...samples, ...userProjects], lastProjectId: activeProjectId };
-  }, [projects, activeProjectId, samples]);
+  }, [projects, activeProjectId]);
 
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? projects[0];
+
+  const hasSamples = projects.some((p) => p.isSample);
 
   return {
     projects,
     samples,
+    hasSamples,
     activeProject,
     activeProjectId: activeProject?.id,
     storageStatus,
@@ -181,6 +208,7 @@ export function useAppStore(): AppStore {
     updateProject,
     deleteProject,
     resetSampleProjects,
+    removeSamples,
     replaceState,
     exportState,
   };

@@ -22,6 +22,19 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
+/**
+ * Put every fictional example project into saved state.
+ *
+ * The app seeds only one example on a first run, so tests that exercise the
+ * three-project picker have to ask for all of them the way a user would.
+ */
+function seedSamples() {
+  window.localStorage.setItem(
+    'open-trace:state:v1',
+    JSON.stringify({ version: 1, projects: sampleProjects(), lastProjectId: 'sample-aurora-ledger' }),
+  );
+}
+
 function mountAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -32,7 +45,8 @@ function mountAt(path: string) {
 
 describe('app shell', () => {
   it('boots on the overview and shows the wordmark, demo banner and picker', () => {
-    mountAt('/');
+    seedSamples();
+    mountAt('/project/sample-aurora-ledger');
 
     expect(screen.getByText('OPEN TRACE')).toBeTruthy();
     expect(screen.getByText(/funding archaeology for open source/i)).toBeTruthy();
@@ -42,6 +56,7 @@ describe('app shell', () => {
   });
 
   it('renders every section route for the default sample', () => {
+    seedSamples();
     for (const [path, expected] of [
       ['/project/sample-aurora-ledger', /Project overview/i],
       ['/project/sample-aurora-ledger/trace', /How value and work connect/i],
@@ -56,6 +71,7 @@ describe('app shell', () => {
   });
 
   it('navigates between sections through the nav', async () => {
+    seedSamples();
     const user = userEvent.setup();
     mountAt('/project/sample-aurora-ledger');
 
@@ -71,6 +87,8 @@ describe('app shell', () => {
   });
 
   it('switches project through the searchable picker', async () => {
+    // The app opens on one example; load the rest so the picker has three.
+    seedSamples();
     const user = userEvent.setup();
     mountAt('/project/sample-aurora-ledger');
 
@@ -89,13 +107,17 @@ describe('app shell', () => {
     expect(screen.getByText(/Project not found/i)).toBeTruthy();
   });
 
-  it('shows the add-project form and creates a project', async () => {
+  it('reaches the guided setup from the masthead and creates a project', async () => {
     const user = userEvent.setup();
-    mountAt('/project/sample-aurora-ledger');
-    await user.click(screen.getByRole('button', { name: /Add project/i }));
+    mountAt('/setup');
+    await user.click(screen.getByRole('button', { name: /new distribution/i }));
 
     await user.type(screen.getByLabelText('Project name'), 'My Traceable Project');
-    await user.click(screen.getByRole('button', { name: /Create project/i }));
+    await user.type(screen.getByLabelText('Pool to distribute'), '250000');
+    await user.click(screen.getByRole('button', { name: /next: organisations/i }));
+    await user.click(screen.getByRole('button', { name: /next: developers/i }));
+    await user.click(screen.getByRole('button', { name: /next: contribution/i }));
+    await user.click(screen.getByRole('button', { name: /save project/i }));
 
     await waitFor(() => {
       expect(screen.getAllByText('My Traceable Project').length).toBeGreaterThan(0);
@@ -108,17 +130,22 @@ describe('app shell', () => {
 describe('persistence', () => {
   it('saves a created project and reloads it from localStorage', async () => {
     const user = userEvent.setup();
-    const first = mountAt('/project/sample-aurora-ledger');
-    await user.click(screen.getByRole('button', { name: /Add project/i }));
+    const first = mountAt('/setup');
+
     await user.type(screen.getByLabelText('Project name'), 'Persisted Project');
-    await user.click(screen.getByRole('button', { name: /Create project/i }));
+    await user.type(screen.getByLabelText('Pool to distribute'), '500000');
+    await user.click(screen.getByRole('button', { name: /next: organisations/i }));
+    await user.click(screen.getByRole('button', { name: /next: developers/i }));
+    await user.click(screen.getByRole('button', { name: /next: contribution/i }));
+    await user.click(screen.getByRole('button', { name: /save project/i }));
+
     await waitFor(() => expect(screen.getAllByText('Persisted Project').length).toBeGreaterThan(0));
     first.unmount();
 
     const stored = window.localStorage.getItem('open-trace:state:v1');
     expect(stored).toBeTruthy();
     expect(stored).toContain('Persisted Project');
-    // Sample projects must not be persisted — they are regenerated from code.
+    // Nobody loaded examples, so none may appear in saved state.
     expect(stored).not.toContain('sample-aurora-ledger');
 
     // A fresh mount reads the saved project back. This is the regression guard
@@ -166,6 +193,7 @@ describe('persistence', () => {
 
 describe('manual data entry', () => {
   it('adds an organisation and contributor, updating derived counts', async () => {
+    seedSamples();
     const user = userEvent.setup();
     mountAt('/project/sample-aurora-ledger/data');
 
@@ -186,6 +214,7 @@ describe('manual data entry', () => {
   });
 
   it('refuses to save an invalid amount and keeps the previous value', async () => {
+    seedSamples();
     const user = userEvent.setup();
     mountAt('/project/sample-aurora-ledger/data');
 
@@ -205,7 +234,9 @@ describe('manual data entry', () => {
 });
 
 describe('sample selection', () => {
-  it('offers all three sample projects in the picker', async () => {
+  it('offers all three sample projects in the picker once examples are loaded', async () => {
+    // Sample projects are opt-in now, so load them explicitly.
+    seedSamples();
     const user = userEvent.setup();
     mountAt('/project/sample-aurora-ledger');
     await user.click(screen.getByLabelText(/change project/i));

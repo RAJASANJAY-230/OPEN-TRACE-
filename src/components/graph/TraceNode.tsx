@@ -69,7 +69,7 @@ export const TraceNodeView = memo(function TraceNodeView({ data, selected }: Nod
           </div>
           <div className="tnode-title">{d.name as string}</div>
           <div className="tnode-sub">
-            {(d.contributorCount as number) ?? 0} contributors
+            <strong className="tnode-count">{(d.contributorCount as number) ?? 0} developers</strong>
             {d.sharePct !== undefined ? ` · ${d.sharePct.toFixed(1)}% of score` : ''}
           </div>
           <div className="tnode-figs">

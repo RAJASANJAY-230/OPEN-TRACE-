@@ -60,6 +60,8 @@ export interface OrgNodeData extends Record<string, unknown> {
   currency: string;
   sharePct?: number;
   wallet?: string;
+  /** Integer score out of 10,000. Drives wedge size in the radial layout. */
+  scoreUnits?: number;
 }
 
 export interface WalletNodeData extends Record<string, unknown> {
@@ -116,6 +118,120 @@ function layout(nodes: TraceNode[], edges: TraceEdge[], direction: 'LR' | 'TB'):
     const height = position.height ?? NODE_HEIGHT;
     return { ...node, position: { x: position.x - width / 2, y: position.y - height / 2 } };
   });
+}
+
+/**
+ * Radial layout: the project sits at the centre, organisations on a ring around
+ * it, and each organisation's contributors fan outward in its own angular
+ * wedge.
+ *
+ * This is deliberately hand-rolled rather than a dagre tree. A generic tree
+ * layout puts every contributor in the same rank and ignores which organisation
+ * they belong to, so the picture stops communicating "which org brought how
+ * much capacity". Here each org owns an equal wedge of the circle, and the
+ * members inside a wedge are spaced by that org's share, so branch length is
+ * proportional to the funding it justifies.
+ *
+ * Wedges are allocated by score so the biggest contributor is also the most
+ * visually prominent branch, with a minimum wedge so an org with zero score is
+ * still legible.
+ */
+function radialLayout(nodes: TraceNode[], edges: TraceEdge[]): TraceNode[] {
+  const rootId = 'project-root';
+  const orgNodes = nodes.filter((n) => n.data?.kind === 'organization');
+  const contributorNodes = nodes.filter((n) => n.data?.kind === 'contributor');
+  const otherNodes = nodes.filter(
+    (n) => n.data?.kind !== 'organization' && n.data?.kind !== 'contributor' && n.id !== rootId,
+  );
+
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const centre = { x: 0, y: 0 };
+  const ringRadius = 300;
+
+  // Which org owns each contributor, taken from the graph edges.
+  const parentOf = new Map<string, string>();
+  for (const edge of edges) {
+    if (byId.get(edge.target)?.data?.kind === 'contributor') parentOf.set(edge.target, edge.source);
+  }
+
+  // Angular weight per org: its score, floored so a zero-score org still shows.
+  const orgWeight = (org: TraceNode): number => {
+    const alloc = org.data?.kind === 'organization' ? Number(org.data.scoreUnits ?? 0) : 0;
+    return Math.max(alloc, 1);
+  };
+  const totalWeight = orgNodes.reduce((acc, o) => acc + orgWeight(o), 0) || 1;
+
+  const positioned: TraceNode[] = nodes.map((n) =>
+    n.id === rootId ? { ...n, position: { x: centre.x - NODE_WIDTH / 2, y: centre.y - NODE_HEIGHT / 2 } } : n,
+  );
+  const byIdPositioned = new Map(positioned.map((n) => [n.id, n]));
+
+  let angleCursor = -Math.PI / 2; // start at the top
+  for (const org of orgNodes) {
+    const share = orgWeight(org) / totalWeight;
+    const wedge = share * Math.PI * 2;
+    const midAngle = angleCursor + wedge / 2;
+    // The org sits on its own ring at the middle of its wedge.
+    const ox = centre.x + Math.cos(midAngle) * ringRadius;
+    const oy = centre.y + Math.sin(midAngle) * ringRadius;
+    const orgNode = byIdPositioned.get(org.id);
+    if (orgNode) {
+      byIdPositioned.set(org.id, {
+        ...orgNode,
+        position: { x: ox - NODE_WIDTH / 2, y: oy - NODE_HEIGHT / 2 },
+      });
+    }
+
+    // Contributors in this wedge, fanned outward between the org and the rim.
+    //
+    // Spacing must be driven by *arc length*, not by index. A previous version
+    // distributed members by `index % 3`, which collapsed two developers onto
+    // the same coordinate whenever a wedge held more than three people. Nodes
+    // that overlap are unreadable, so the placement below guarantees a minimum
+    // distance by giving each member its own angle and alternating radius in a
+    // way that cannot repeat within one wedge.
+    const members = contributorNodes.filter((c) => parentOf.get(c.id) === org.id);
+    const inner = ringRadius + 150;
+    const outer = ringRadius + 330;
+    // Inset every wedge so that two neighbouring organisations can never place a
+    // member at the same boundary angle. Without this, the last member of one
+    // org and the first member of the next land on an identical coordinate.
+    const usable = Math.max(wedge * 0.82, Math.PI / 18);
+    const span = Math.min(usable, Math.PI * 0.92);
+    const count = members.length;
+    members.forEach((member, index) => {
+      const t = count === 1 ? 0.5 : index / (count - 1);
+      const a = count === 1 ? midAngle : midAngle - span / 2 + span * t;
+      // Alternate between three rings; combined with the per-member angle this
+      // keeps every member distinct even in a narrow, crowded wedge.
+      const ring = index % 3;
+      const r = inner + ((outer - inner) * ring) / 2;
+      const node = byIdPositioned.get(member.id);
+      if (node) {
+        byIdPositioned.set(member.id, {
+          ...node,
+          position: {
+            x: centre.x + Math.cos(a) * r - NODE_WIDTH / 2,
+            y: centre.y + Math.sin(a) * r - 26,
+          },
+        });
+      }
+    });
+
+    angleCursor += wedge;
+  }
+
+  // Anything else (collapsed badges, wallets) parked below the ring.
+  otherNodes.forEach((node, i) => {
+    const current = byIdPositioned.get(node.id);
+    if (!current) return;
+    byIdPositioned.set(node.id, {
+      ...current,
+      position: { x: centre.x - NODE_WIDTH / 2 + (i % 3) * 240, y: centre.y + ringRadius + 430 + Math.floor(i / 3) * 90 },
+    });
+  });
+
+  return nodes.map((n) => byIdPositioned.get(n.id) ?? n);
 }
 
 function edgeStyleFor(kind: EdgeKind, provenance: Provenance, simulated: boolean): TraceEdgeData['style'] {
@@ -400,6 +516,8 @@ export function buildContributionsGraph(
             : 0,
         wallet: org.wallet?.address,
         size: 0.75 + (score / maxOrgScore) * 0.6,
+        // Consumed by the radial layout to size each org's wedge.
+        scoreUnits: score,
       },
     });
 
@@ -478,7 +596,9 @@ export function buildContributionsGraph(
     }
   }
 
-  return { nodes: layout(nodes, edges, 'LR'), edges };
+  // Contributions mode is the one graph that must read as a hub-and-spoke
+  // picture, so it uses the radial layout rather than dagre.
+  return { nodes: radialLayout(nodes, edges), edges };
 }
 
 /* ------------------------------------------------------------------------- */

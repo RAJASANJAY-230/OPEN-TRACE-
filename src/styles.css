@@ -1756,6 +1756,380 @@ table.data tfoot td {
   display: none;
 }
 
+
+/* -------------------------------------------------------------------------
+   Guided setup
+   A four-step intake. The step rail has to communicate position without a
+   progress bar, so state is carried by the index chip (filled = current,
+   ticked = done) and reinforced by text, never by colour alone.
+   ------------------------------------------------------------------------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--ink-100);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 860px) {
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.step {
+  background: var(--paper-raised);
+}
+
+.step-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 11px 13px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.step-btn:hover {
+  background: var(--paper-sunken);
+}
+
+.step[data-state='current'] .step-btn {
+  background: var(--brass-50);
+}
+
+.step-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--ink-300);
+  background: var(--paper-raised);
+  color: var(--ink-500);
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.step[data-state='done'] .step-index {
+  background: var(--verified-500);
+  border-color: var(--verified-500);
+  color: #fff;
+}
+
+.step[data-state='current'] .step-index {
+  background: var(--ink-900);
+  border-color: var(--ink-900);
+  color: #fff;
+}
+
+.step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.step-title {
+  font-size: 12px;
+  font-weight: 640;
+  color: var(--ink-800);
+}
+
+.step[data-state='todo'] .step-title {
+  color: var(--ink-500);
+}
+
+.step-hint {
+  font-size: 10.5px;
+  color: var(--ink-400);
+  line-height: 1.35;
+}
+
+.notice-row {
+  margin-bottom: 14px;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--brass-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link-btn:hover {
+  color: var(--brass-600);
+}
+
+/* Count stepper ---------------------------------------------------------- */
+.count-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.count-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--ink-200);
+  background: var(--paper-raised);
+  border-radius: var(--radius-sm);
+  color: var(--ink-600);
+  cursor: pointer;
+}
+
+.count-btn:hover {
+  border-color: var(--ink-400);
+  color: var(--ink-900);
+}
+
+.count-btn--sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+}
+
+.count-input {
+  width: 84px;
+  height: 38px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.count-note {
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+.actions-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink-100);
+}
+
+.actions-row--sticky {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--ink-200);
+  padding: 12px 0;
+  margin-top: 20px;
+  justify-content: flex-end;
+  z-index: 5;
+}
+
+/* Team sizing ------------------------------------------------------------ */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.team-card {
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  background: var(--paper-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.team-stepper {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.team-count {
+  min-width: 30px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink-900);
+}
+
+.team-count-label {
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+/* Weight legend ---------------------------------------------------------- */
+.legend-inline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--paper-sunken);
+  border: 1px solid var(--ink-100);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+}
+
+.legend-inline-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+
+.legend-inline-item strong {
+  color: var(--ink-600);
+  font-weight: 640;
+}
+
+.legend-chip {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink-200);
+  color: var(--ink-600);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Per-organisation editor ------------------------------------------------ */
+.org-people {
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: var(--paper-raised);
+}
+
+.org-people-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 11px;
+  background: var(--paper-sunken);
+  border: 0;
+  border-bottom: 1px solid transparent;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink-800);
+}
+
+.org-people-head[aria-expanded='true'] {
+  border-bottom-color: var(--ink-200);
+}
+
+.org-people-meta {
+  font-size: 11px;
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.org-people-toggle {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--brass-700);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.people-list {
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.person-row {
+  display: grid;
+  grid-template-columns: 18px minmax(120px, 1.6fr) 118px 112px minmax(120px, 1.4fr) 42px 24px;
+  gap: 6px;
+  align-items: center;
+}
+
+@media (max-width: 980px) {
+  .person-row {
+    grid-template-columns: 18px 1fr 1fr;
+  }
+}
+
+.person-index {
+  font-size: 10px;
+  color: var(--ink-300);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.person-score {
+  font-size: 11px;
+  text-align: right;
+  color: var(--ink-700);
+  font-weight: 600;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 4px;
+  color: var(--ink-400);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  color: var(--signal-500);
+  border-color: var(--ink-200);
+  background: var(--signal-100);
+}
+
+.preview-card {
+  margin-top: 16px;
+  border-color: var(--brass-200);
+}
+
+table.data--compact th,
+table.data--compact td {
+  padding: 5px 9px;
+  font-size: 11.5px;
+}
+
+.strong {
+  font-weight: 650;
+  color: var(--ink-900);
+}
+
+.tnode-count {
+  font-weight: 640;
+  color: var(--ink-700);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ------------------------------------------------------------------ print */
 
 @media print {
