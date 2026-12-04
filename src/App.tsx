@@ -15,6 +15,7 @@ import { ContributorsPage } from './pages/Contributors';
 import { RiskReportPage } from './pages/RiskReport';
 import { ProjectDataPage } from './pages/ProjectData';
 import { NewProjectPage } from './pages/NewProject';
+import { SetupPage } from './pages/Setup';
 import { NotFound } from './pages/NotFound';
 import type { Project } from './types';
 
@@ -72,7 +73,18 @@ export default function App() {
       <Route element={<AppShell store={store} />}>
         <Route
           index
-          element={<Navigate to={`/project/${store.activeProjectId ?? store.projects[0]?.id ?? 'none'}`} replace />}
+          element={<Navigate to={store.activeProjectId ? `/project/${store.activeProjectId}` : '/setup'} replace />}
+        />
+        <Route
+          path="setup"
+          element={
+            <SetupPage
+              onAdd={(project) => store.addProject(project)}
+              hasSamples={store.hasSamples}
+              onLoadSamples={store.resetSampleProjects}
+              onRemoveSamples={store.removeSamples}
+            />
+          }
         />
         <Route
           path="project/new"

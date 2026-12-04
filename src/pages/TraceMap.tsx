@@ -51,7 +51,9 @@ const MODE_META: Record<TraceMode, { label: string; icon: typeof Coins; blurb: s
 export function TraceMapPage({ project }: { project: Project }) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const mode = (params.get('mode') as TraceMode) ?? 'money';
+  // The contributions view is the default: the project at the centre, its
+  // organisations around it, and developer branches sized by contribution.
+  const mode = (params.get('mode') as TraceMode) ?? 'contributions';
   const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>();
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | undefined>();
   const [showContributors, setShowContributors] = useState(false);

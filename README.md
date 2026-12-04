@@ -1,9 +1,14 @@
 # OPEN TRACE
 
-**Funding archaeology for open source.** Trace how grants, treasury money and
-dependency value move through an open-source ecosystem — and see, on every
-single edge, whether that connection is *proven*, *documented*, or merely
-*inferred*.
+**Funding archaeology for open source.** Enter who contributed to an open-source
+project, decide how much each person's work counted, and see exactly how the
+money divides — with every number traceable back to a judgement you made.
+
+The core question OPEN TRACE answers: *a fund is being split across several
+organisations and dozens of developers. Who gets what, and why does that split
+hold up?* You supply the pool, the organisations, the developers, and a rating
+for each developer's activity and impact. The application derives every rupee,
+sub-rupee remainder included, and shows the arithmetic behind it.
 
 Blockchain explorers show you wallet transfers. Repository tools show you commits
 and dependencies. Neither reconstructs the complete economic story that connects
@@ -67,15 +72,35 @@ and no network access** to be fully usable. EVM verification is an optional extr
 
 ## What you can do
 
+**Nothing is pre-filled.** A first run opens directly on the guided setup, with
+no sample numbers loaded. Examples exist, but you have to ask for them, and they
+are labelled as fictional everywhere they appear.
+
 | Journey | Where |
 | --- | --- |
-| Search and open a sample project | Project picker in the header (searches name, description, tags, repo) |
+| Enter a pool, organisations and developers from scratch | **New distribution** in the header → guided four-step setup |
+| Search and open an example project | Project picker in the header, after loading examples from setup |
 | Inspect funding, treasury, organisations, contributors, dependencies | **Overview** and **Trace Map** |
 | Add or edit every record by hand | **Project Data** (funding, wallets, organisations, contributors) |
 | Import a dependency graph | **Project Data → Dependencies** |
 | Review the proposed allocation and payout plan | **Contributors** (with CSV export) |
 | Run a maintenance-risk counterfactual and generate a report | **Risk & Report** |
-| Create a new project, restore a backup, import contributors via CSV | **Add project** in the header |
+| Restore a backup, import contributors via CSV | **New project** |
+
+### The guided setup
+
+Four steps, in the order the information actually exists:
+
+1. **The pool** — the amount being distributed, and its currency.
+2. **Organisations** — a count. Typing “5” materialises five real, named
+   organisations.
+3. **Developers** — how many people each organisation brought.
+4. **Contribution** — activity and impact per developer, with a live preview of
+   the resulting split that updates as you type.
+
+The counts in steps 2 and 3 are only a convenience. They immediately become real
+rows, and every total downstream is computed from those rows — so the displayed
+headcount can never disagree with the ledger.
 
 ### The three graph modes
 
@@ -85,11 +110,16 @@ question, and every node and edge is clickable to open the evidence inspector.
 1. **Money flow** — source wallet → treasury → organisation → contributor.
    Executed transfers, documented claims and proposed allocations are drawn with
    different line styles and labelled with their provenance.
-2. **Contributions** — the project sits in the centre, organisations branch out
-   from it, and contributor branches hang off each organisation. Branch thickness
-   is proportional to the organisation's contribution score. Large organisations
-   collapse to a clickable “+N more” node so the canvas stays readable; every
+2. **Contributions** (the default view) — a true radial layout: the project sits
+   at the centre, organisations ring it, and each organisation's developers fan
+   outward in their own angular wedge. Wedge size follows the organisation's
+   score, so the organisation that earned the most is also the most visually
+   prominent. Large organisations collapse to a clickable “+N more” node; every
    individual contributor remains one click away.
+
+   The geometry is unit-tested, not eyeballed: the project must be centred, all
+   organisations must sit on one ring, every developer must be farther out than
+   its organisation, and no two nodes may share a coordinate.
 3. **Dependencies** — the project and its direct/transitive packages, with
    funding status on each node and a focus filter for a single dependency.
 
@@ -370,8 +400,12 @@ Read this before citing any figure from the app.
 - The scenario project's ₹1,00,00,000 is a **planning pool modelling a promised
   grant**, not money received. Only ₹62,00,000 is reported received, and the
   Overview explicitly contrasts the two.
-- Contributor activity and impact ratings are **hand-entered judgements** for the
-  demo. They are not measured, not objective, and not on-chain facts.
+- Contributor activity and impact ratings are **hand-entered judgements**. They
+  are not measured, not objective, and not on-chain facts — and this is just as
+  true of the ratings you enter yourself as it is of the examples. The
+  application's value is that it makes those judgements explicit and then does
+  the arithmetic transparently, not that it discovers an objective truth about
+  who worked hardest.
 - Dependency funding and maintenance-need figures are simulated, and only for a
   minority of packages — the rest correctly report **Funding unknown**.
 - The aggregate risk figure is a mean over the packages that have evidence. The UI
@@ -392,7 +426,7 @@ The default scenario is built to demonstrate both outcomes honestly:
 npm test
 ```
 
-**162 tests** across 11 suites. Coverage focuses on the logic where a bug would
+**178 tests** across 13 suites. Coverage focuses on the logic where a bug would
 produce a *wrong number or a false claim*:
 
 | Suite | What it protects |
@@ -402,6 +436,8 @@ produce a *wrong number or a false claim*:
 | `dependencies.test.ts` | All three parsers, nested-duplicate resolution, cycles, transitive dependent counts, coverage, risk, simulation |
 | `provenance.test.ts` | Every downgrade rule, demo prefixes, `chainBacking` three-state model |
 | `evm.test.ts` | Config parsing, hash validation, ERC-20 log decoding, explorer safety, refusal without an RPC |
+| `radial.test.ts` | Contributions-layout geometry: centre, ring, outward branches, no two nodes on one point, wedge sized by score |
+| `pages/Setup.test.tsx` | The whole guided flow: counts materialise real rows, preview recomputes, invalid input is refused, saved allocation matches the engine, no developer is dropped for a missing wallet |
 | `evm.integration.test.ts` | The real viem path against a local stub JSON-RPC: it issues `eth_chainId`, `eth_getTransactionByHash`, `eth_getTransactionReceipt`, `eth_getBlockByNumber`, maps them to the verification shape, decodes Transfer logs, and refuses a chain mismatch |
 | `csv.test.ts` | Quoting, BOM, CRLF, round-trip |
 | `validation.test.ts` | Address/URL/amount validation, `javascript:` rejection |
@@ -427,6 +463,18 @@ Bugs these tests actually caught during development (each now fixed):
 ---
 
 ## Assumptions
+
+- **Input first, examples opt-in.** The application is a tool for reasoning about
+  a real distribution, so it opens empty and asks for your figures. Shipping a
+  pre-loaded scenario as the default was the wrong shape: it presented numbers
+  the user had not entered, which is exactly the confusion this product exists to
+  remove. Example projects are available on request and are labelled fictional
+  everywhere they surface.
+- **A typed count is not a source of truth.** Asking "how many organisations?"
+  and "how many developers each?" matches how people hold the information, but
+  the answers immediately become editable rows, and all arithmetic reads the
+  rows. The count can never drift from the ledger because it is not stored after
+  the rows exist.
 
 Decisions made where the brief left room, all documented here rather than asked
 about:
@@ -480,8 +528,8 @@ src/
     ErrorBoundary.tsx      Render-failure recovery
     graph/                 GraphCanvas, TraceNode, TraceEdge, Inspector + legend
     data/                  OrgEditor, DependencyImporter, EvmVerifier
-  pages/                   Overview, TraceMap, Contributors, RiskReport, ProjectData,
-                           NewProject, NotFound
+  pages/                   Setup (guided intake), Overview, TraceMap, Contributors,
+                           RiskReport, ProjectData, NewProject, NotFound
   styles.css               Design tokens, layout, print stylesheet
 ```
 

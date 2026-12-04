@@ -8,7 +8,7 @@
  * data look like live chain evidence.
  */
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Database, FlaskConical, Gauge, GitBranch, LayoutDashboard, Map, Users } from 'lucide-react';
+import { CirclePlus, Database, FlaskConical, Gauge, LayoutDashboard, Map, Users } from 'lucide-react';
 import type { AppStore } from '../store/useAppStore';
 import { ProjectPicker } from './ProjectPicker';
 import { Wordmark } from './Wordmark';
@@ -34,11 +34,10 @@ export function AppShell({ store }: { store: AppStore }) {
           <div className="masthead-spacer" />
           <button
             type="button"
-            className="btn btn--sm data-status data-status--user"
-            onClick={() => navigate('/project/new')}
-            style={{ border: '1px solid var(--ink-200)' }}
+            className="btn btn--sm btn--primary"
+            onClick={() => navigate('/setup')}
           >
-            <GitBranch size={11} aria-hidden="true" /> Add project
+            <CirclePlus size={11} aria-hidden="true" /> New distribution
           </button>
           <ProjectPicker
             projects={store.projects}
@@ -51,7 +50,12 @@ export function AppShell({ store }: { store: AppStore }) {
               navigate(`/project/${id}`);
             }}
           />
-          {project?.isSample ? (
+          {!project ? (
+            <span className="data-status data-status--user" title="No project is open">
+              <span className="data-status-dot" aria-hidden="true" />
+              No project open
+            </span>
+          ) : project.isSample ? (
             <span className="data-status data-status--demo" title="This project is fictional sample data">
               <span className="data-status-dot" aria-hidden="true" />
               Demo data
@@ -81,9 +85,9 @@ export function AppShell({ store }: { store: AppStore }) {
         </div>
       ) : null}
 
-      <nav className="nav" aria-label="Project sections">
+      <nav className="nav" aria-label="Project sections" hidden={!project}>
         <div className="container nav-inner">
-          {NAV.map((item) => {
+          {project ? NAV.map((item) => {
             const to = item.to ? `${base}/${item.to}` : base;
             return (
               <NavLink
@@ -96,7 +100,7 @@ export function AppShell({ store }: { store: AppStore }) {
                 {item.label}
               </NavLink>
             );
-          })}
+          }) : null}
           <span style={{ flex: 1 }} />
           <span
             className="nav-link"
