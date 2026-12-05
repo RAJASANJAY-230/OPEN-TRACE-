@@ -20,11 +20,14 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { Project } from '../types';
-import { computeAllocation, ALLOCATION_FORMULA_LINES } from '../lib/allocation';
+import {
+  computeAllocation,
+  ALLOCATION_FORMULA_LINES,
+  formatScore,
+} from '../lib/allocation';
 import { computeDependencyMetrics, computeRisk } from '../lib/dependencies';
 import { formatMinorCompact, formatMinor, subMinor, toBigIntSafe } from '../lib/money';
 import { Callout, Metric, Money, ProvenanceChip, formatPct } from '../components/primitives';
-import { formatScore } from '../lib/allocation';
 
 export function OverviewPage({ project }: { project: Project }) {
   const allocation = computeAllocation(BigInt(project.planning.poolMinor), project.organizations);
@@ -81,6 +84,30 @@ export function OverviewPage({ project }: { project: Project }) {
           </Link>
         </div>
       </div>
+
+      <section className="card section-gap" aria-labelledby="opentrace-purpose">
+        <div className="card-body">
+          <h2 id="opentrace-purpose" className="card-title">
+            Follow funding. Understand dependency risk.
+          </h2>
+          <p className="card-sub">
+            OpenTrace connects funding evidence with a project’s software dependency
+            graph, helping teams see what is funded, what remains uncertain, and which
+            packages may create the greatest dependency exposure.
+          </p>
+
+          <div className="chip-row" style={{ marginTop: 12 }}>
+            <span className="status-pill">1. Import dependency data</span>
+            <span className="status-pill">2. Review funding evidence</span>
+            <span className="status-pill">3. Explore allocation and risk</span>
+          </div>
+
+          <p className="inline-note" style={{ marginTop: 10 }}>
+            Risk scores are heuristic signals, not predictions of failure. Proposed
+            allocations are planning estimates, not payments.
+          </p>
+        </div>
+      </section>
 
       <div className="metrics">
         <Metric
