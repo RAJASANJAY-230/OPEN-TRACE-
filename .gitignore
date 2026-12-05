@@ -1,11 +1,5 @@
-node_modules
-dist
-dist-ssr
-coverage
-*.local
+node_modules/
+dist/
+.data/
 .env
-.env.*
-!.env.example
-.DS_Store
-*.tsbuildinfo
-.vite
+*.log

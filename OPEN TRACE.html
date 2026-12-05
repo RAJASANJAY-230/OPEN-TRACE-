@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OPEN TRACE</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#5a3416;--ink:#3a2410;--dk:#2b1809;--parch:#f4e4b6;--gold:#f5b81c;--green:#58b82f;--red:#d9402f;--blue:#2f86d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:78px 12px 40px;background:radial-gradient(circle at 20% 30%,#7cc844 0 2px,transparent 3px) 0 0/46px 46px,radial-gradient(ellipse at center,#68b236 0,#4a9426 65%,#2d661a 100%) fixed}
+h1,h2,h3,.btn,.lil{font-family:'Lilita One',Nunito,sans-serif;font-weight:400}
+.ts{color:#fff;text-shadow:-2px -2px 0 var(--dk),2px -2px 0 var(--dk),-2px 2px 0 var(--dk),2px 2px 0 var(--dk),0 3px 0 var(--dk)}
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;background:linear-gradient(#7a4a22,#5a3416);border-bottom:4px solid var(--dk);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#hud .logo{display:flex;align-items:center;gap:8px;font-size:24px;margin-right:auto}
+.res{display:flex;align-items:center;gap:6px;background:#2b1809;border:2px solid #000;border-radius:20px;padding:2px 14px 2px 4px;min-width:120px;color:#fff;font-family:'Lilita One';font-size:16px}
+.res b{font-weight:400;text-shadow:1px 1px 0 #000}
+.res svg{flex:none}
+.panel{background:var(--parch);border:6px solid var(--wood);border-radius:16px;box-shadow:0 0 0 3px var(--dk),0 10px 0 rgba(43,24,9,.55);padding:18px;margin:14px auto;max-width:1040px;position:relative}
+.panel::before,.panel::after{content:"";position:absolute;top:6px;width:9px;height:9px;border-radius:50%;background:#c9a24a;border:2px solid var(--dk)}
+.panel::before{left:6px}.panel::after{right:6px}
+.btn{color:#fff;text-shadow:-1px -1px 0 var(--dk),1px 1px 0 var(--dk),1px -1px 0 var(--dk),-1px 1px 0 var(--dk);border:3px solid var(--dk);border-radius:12px;padding:9px 18px;font-size:17px;cursor:pointer;background:var(--green);box-shadow:0 4px 0 var(--dk),inset 0 3px 0 rgba(255,255,255,.35);position:relative;overflow:hidden;margin:2px}
+.btn:hover::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:rgba(255,255,255,.4);transform:skewX(-20deg);animation:shine .6s}
+@keyframes shine{to{left:130%}}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dk)}
+.btn.gold{background:var(--gold)}.btn.red{background:var(--red)}.btn.blue{background:var(--blue)}.btn.sm{padding:4px 10px;font-size:14px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--blue)}
+input,select,textarea{font:inherit;border:3px solid var(--wood);border-radius:10px;padding:7px 10px;background:#fffaf0;color:var(--ink);width:100%}
+label{font-weight:800;font-size:13px;display:block;margin:8px 0 2px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{background:#fbf0cd;border:3px solid var(--wood);border-radius:12px;padding:12px;margin:8px 0}
+.trail{display:flex;justify-content:center;align-items:center;gap:0;margin:0 auto 6px}
+.trail .n{width:38px;height:38px;border-radius:50%;border:3px solid var(--dk);background:#b79a63;display:grid;place-items:center;font-family:'Lilita One';color:#fff;position:relative}
+.trail .n.on{background:var(--gold)}.trail .n.done{background:var(--green)}
+.trail .n.on::after{content:"";position:absolute;top:-22px;left:16px;width:3px;height:20px;background:var(--dk);box-shadow:3px 1px 0 3px var(--red)}
+.trail i{width:34px;height:0;border-top:4px dashed var(--wood)}
+.lv{display:flex;gap:4px;flex-wrap:wrap}
+.lv button{border:3px solid var(--dk);border-radius:6px 6px 14px 14px;padding:3px 8px;font:800 12px Nunito;background:#e6d5a0;cursor:pointer}
+.lv button.s{color:#fff;text-shadow:1px 1px 0 var(--dk)}
+.st{font-size:26px;cursor:pointer;color:#c8b88a;-webkit-text-stroke:1.5px var(--dk);background:none;border:0;padding:0 1px}
+.st.on{color:var(--gold)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs .btn{background:#b79a63}.tabs .btn.on{background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--wood);color:#fff;font-family:'Lilita One';font-weight:400;padding:6px;text-align:left}
+td{padding:6px;border-bottom:1px solid #d3bd82}
+.bar{height:16px;background:#d7c28a;border:2px solid var(--dk);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(#ffd75a,#e0a010)}
+.badge{display:inline-block;font:800 11px Nunito;padding:1px 8px;border-radius:10px;border:2px solid var(--dk);color:#fff}
+.src{background:#c98a14}.inf{background:#6b7fa8}.onc{background:#2f9d3a}
+.err{background:#f8d2c9;border:3px solid var(--red);border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:#ffe9a8;border:3px solid #c98a14;border-radius:10px;padding:8px 12px;margin:8px 0}
+.ok{background:#d3f0c0;border:3px solid #3f8f22;border-radius:10px;padding:8px 12px;margin:8px 0}
+.mapw{background:radial-gradient(circle,#79c241,#4c9a28);border:4px solid var(--dk);border-radius:14px;overflow:hidden;touch-action:none}
+.mapw svg{display:block;width:100%;height:min(76vh,720px);cursor:grab}
+.flow{animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-24}}
+.dim{opacity:.18}
+.blk{border:3px solid var(--wood);background:#fbf0cd;border-radius:12px;padding:10px;margin:6px 0 6px 18px;position:relative;word-break:break-all;font-size:13px}
+.blk::before{content:"";position:absolute;left:-18px;top:-10px;height:calc(100% + 18px);border-left:4px dashed var(--wood)}
+#tip{position:fixed;z-index:50;background:var(--dk);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;pointer-events:none;display:none;max-width:260px}
+#ov,#modal{position:fixed;inset:0;z-index:60;background:rgba(30,15,5,.7);display:none;place-items:center;padding:16px}
+.hammer{transform-origin:70px 70px;animation:hit .5s ease-in-out infinite alternate}@keyframes hit{from{transform:rotate(-40deg)}to{transform:rotate(15deg)}}
+.pop{animation:pop .5s}@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#hud,.tabs,.btn,#tip{display:none!important}body{background:#fff;padding:0}.panel{box-shadow:none;border:1px solid #000}}
+</style></head><body>
+<div id="hud"></div><div id="app"></div><div id="tip"></div>
+<div id="ov"><div class="panel" style="text-align:center"><svg width="140" height="120" viewBox="0 0 140 120"><rect x="30" y="85" width="80" height="22" rx="4" fill="#777" stroke="#2b1809" stroke-width="4"/><g class="hammer"><rect x="66" y="10" width="10" height="64" rx="3" fill="#8a5a2a" stroke="#2b1809" stroke-width="3"/><rect x="42" y="4" width="58" height="26" rx="5" fill="#aaa" stroke="#2b1809" stroke-width="4"/></g></svg><h2 class="ts">Mining block…</h2><div id="ovt">Hashing payouts</div></div></div>
+<div id="modal"><div class="panel" style="width:min(680px,100%)"><h2 id="mt"></h2><textarea id="mx" rows="12" style="font:12px monospace"></textarea><div style="margin-top:8px"><button class="btn" id="mok" onclick="modalOk()">Copy</button><button class="btn red" onclick="$('#modal').style.display='none'">Close</button></div></div></div>
+<script>
+/* ===== STATE ===== */
+const $=s=>document.querySelector(s);
+const W={active:1,moderate:.6,low:.3,participated:.1},Q=[0,.6,.8,1,1.3,1.6],MIN_FLOOR=.02,CRIT=1.15;
+const LV={active:['ACTIVE','#f0a800'],moderate:['MODERATE','#58b82f'],low:['LOW','#3b8fd9'],participated:['PARTICIPATED','#8b8b8b']};
+const CUR={INR:['₹',2],USD:['$',2],ETH:['Ξ',6]};
+let S={step:1,view:'wizard',proj:{name:'',fund:'',cur:'INR',src:'',wallet:''},orgs:[],chain:[],res:null,tab:'map',sel:null,tamper:false,err:[],wi:null};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(v,c=S.proj.cur)=>CUR[c][0]+(v/10**CUR[c][1]).toLocaleString('en-IN',{minimumFractionDigits:CUR[c][1],maximumFractionDigits:CUR[c][1]});
+const cut=(s,n=16)=>s.length>n?s.slice(0,n-1)+'…':s;
+const dScore=d=>d.lvl&&d.q?W[d.lvl]*Q[d.q]*(d.crit?CRIT:1):0;
+
+/* ===== ENGINE (pure) ===== */
+function allocate(scores,F){const n=scores.length;if(!n)return[];const fl=MIN_FLOOR*F/n;let fixed=new Set(),a;
+ for(let k=0;k<=n;k++){const pool=F-fixed.size*fl,fs=scores.reduce((t,s,i)=>t+(fixed.has(i)?0:s),0);
+  a=scores.map((s,i)=>fixed.has(i)?fl:(fs?pool*s/fs:F/n));
+  let ch=false;a.forEach((v,i)=>{if(!fixed.has(i)&&v<fl){fixed.add(i);ch=true}});if(!ch||fixed.size>=n)break}
+ const f=a.map(Math.floor);let rem=F-f.reduce((t,v)=>t+v,0);
+ a.map((v,i)=>[v-f[i],i]).sort((x,y)=>y[0]-x[0]).forEach(([_,i])=>{if(rem>0){f[i]++;rem--}});return f}
+function compute(orgs,fund,cur){const m=10**CUR[cur][1],F=Math.round(fund*m),devs=[];
+ orgs.forEach((o,i)=>o.devs.forEach((d,j)=>devs.push({o:i,j,d,score:dScore(d)})));
+ const am=allocate(devs.map(x=>x.score),F);devs.forEach((x,k)=>x.amt=am[k]);
+ const os=orgs.map((o,i)=>{const L=devs.filter(x=>x.o===i),amt=L.reduce((t,x)=>t+x.amt,0);return{i,name:o.name,tx:o.tx,devs:L,score:L.reduce((t,x)=>t+x.score,0),amt,share:F?amt/F:0,avgQ:L.length?L.reduce((t,x)=>t+x.d.q,0)/L.length:0}});
+ const so=[...os].sort((a,b)=>b.score-a.score);so.forEach((o,k)=>{o.rank=k&&Math.abs(o.score-so[k-1].score)<1e-9?so[k-1].rank:k+1;o.tied=so.some(p=>p!==o&&Math.abs(p.score-o.score)<1e-9)});
+ const xs=os.map(o=>o.amt).sort((a,b)=>a-b),n=xs.length,sm=xs.reduce((t,v)=>t+v,0);
+ const gini=n>1&&sm?2*xs.reduce((t,v,i)=>t+(i+1)*v,0)/(n*sm)-(n+1)/n:0;
+ return{F,devs,os,total:devs.reduce((t,x)=>t+x.score,0),gini,maxShare:Math.max(0,...os.map(o=>o.share))}}
+
+/* ===== LEDGER ===== */
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function merkle(txs){let L=await Promise.all(txs.map(t=>sha([t.org,t.dev,t.amt,t.wallet,t.ev].join('|'))));if(!L.length)return sha('');
+ while(L.length>1){const N=[];for(let i=0;i<L.length;i+=2)N.push(await sha(L[i]+(L[i+1]||L[i])));L=N}return L[0]}
+async function mine(txs){const prev=S.chain.length?S.chain.at(-1).hash:'0'.repeat(64),b={index:S.chain.length,ts:new Date().toISOString(),prev,merkle:await merkle(txs),nonce:0,txs};
+ for(;;){const h=await sha([b.index,b.ts,b.prev,b.merkle,b.nonce].join('|'));if(h.startsWith('000')){b.hash=h;return b}b.nonce++}}
+async function verifyChain(){for(let i=0;i<S.chain.length;i++){const b=S.chain[i],mr=await merkle(b.txs),h=await sha([b.index,b.ts,b.prev,mr,b.nonce].join('|'));
+ if(mr!==b.merkle||h!==b.hash||!h.startsWith('000')||(i&&b.prev!==S.chain[i-1].hash))return i}return -1}
+
+/* ===== ICONS ===== */
+const coin=`<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#f5b81c" stroke="#2b1809" stroke-width="3"/><circle cx="15" cy="15" r="7" fill="none" stroke="#b27a08" stroke-width="2"/></svg>`;
+const drop=`<svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 3C21 12 25 16 25 20a10 10 0 0 1-20 0c0-4 4-8 10-17z" fill="#b455d6" stroke="#2b1809" stroke-width="3"/></svg>`;
+const gem=`<svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 3l10 8-10 16L5 11z" fill="#2b1809" stroke="#111" stroke-width="3"/><path d="M15 7l5 5-5 9-5-9z" fill="#6b3f9c"/></svg>`;
+const emblem=`<svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 3l15 5v11c0 9-7 15-15 18C12 34 5 28 5 19V8z" fill="#58b82f" stroke="#2b1809" stroke-width="3"/><circle cx="15" cy="18" r="5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="25" cy="18" r="5" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
+const star=(on)=>`<span class="st ${on?'on':''}">★</span>`;
+
+/* ===== HUD ===== */
+function hud(){const f=+S.proj.fund||0,n=S.orgs.reduce((t,o)=>t+o.devs.length,0),sc=S.orgs.reduce((t,o)=>t+o.devs.reduce((a,d)=>a+dScore(d),0),0);
+ $('#hud').innerHTML=`<div class="logo ts lil">${emblem}OPEN TRACE</div><div class="res">${coin}<b>${f?CUR[S.proj.cur][0]+f.toLocaleString('en-IN'):'—'}</b></div><div class="res">${drop}<b>${n} devs</b></div><div class="res">${gem}<b>${sc.toFixed(2)} score</b></div>`}
+
+/* ===== WIZARD ===== */
+function setOrgs(n){n=Math.max(0,Math.min(15,n|0));while(S.orgs.length<n)S.orgs.push({name:'',wallet:'',tx:'',devs:[]});S.orgs.length=n;go()}
+function setDevs(i,n){n=Math.max(0,Math.min(30,n|0));const d=S.orgs[i].devs;while(d.length<n)d.push({name:'',lvl:'',q:0,ev:'',wallet:'',crit:false});d.length=n;go()}
+function validate(){const e=[];if(!S.proj.name.trim())e.push('Enter a project name.');if(!(+S.proj.fund>0))e.push('Funding amount must be above zero.');if(!S.orgs.length)e.push('Add at least one organization.');
+ S.orgs.forEach((o,i)=>{const t=o.name.trim()||'Organization '+(i+1);if(!o.name.trim())e.push(t+': name is empty.');if(!o.devs.length)e.push(t+': needs at least one developer.');
+  o.devs.forEach((d,j)=>{if(!d.name.trim())e.push(t+', developer '+(j+1)+': name is empty.');if(!d.lvl)e.push(t+', developer '+(j+1)+': pick an activity level.');if(!d.q)e.push(t+', developer '+(j+1)+': give an impact rating.')})});return e}
+const next=()=>{if(S.step===1){const e=[];if(!S.proj.name.trim())e.push('Enter a project name.');if(!(+S.proj.fund>0))e.push('Funding amount must be above zero.');S.err=e;if(e.length)return go()}
+ if(S.step===2){const e=[];if(!S.orgs.length)e.push('Add at least one organization.');S.orgs.forEach((o,i)=>{if(!o.name.trim())e.push('Organization '+(i+1)+': name is empty.');if(!o.devs.length)e.push('Organization '+(i+1)+': developer count must be at least 1.')});S.err=e;if(e.length)return go()}
+ if(S.step===4){S.err=validate();if(S.err.length)return go()}S.err=[];S.step++;go()};
+const back=()=>{S.err=[];S.step--;go()};
+const field=(l,k,o,t='text',ph='')=>`<div><label>${l}</label><input type="${t}" ${t==='number'?'min="0" step="any"':''} placeholder="${ph}" value="${esc(o[k])}" oninput="S_set(this,'${k}')"></div>`;
+function S_set(el,k){S.proj[k]=el.value;hud()}
+function view(){const st=S.step,nm=['Project','Organizations','Developers','Review','Distribute'];
+ let h=`<div class="panel"><div class="trail" style="margin-top:22px">${nm.map((_,i)=>`<div class="n ${i+1===st?'on':i+1<st?'done':''}">${i+1}</div>${i<4?'<i></i>':''}`).join('')}</div><h2 class="ts" style="text-align:center;margin:6px 0 12px">${nm[st-1]}</h2>`;
+ if(S.err.length)h+=`<div class="err" role="alert">${S.err.map(esc).join('<br>')}</div>`;
+ if(st===1)h+=`<div class="g2">${field('Project name','name',S.proj,'text','Name of the open-source platform')}${field('Funding amount','fund',S.proj,'number','Total pool to distribute')}<div><label>Currency</label><select onchange="S.proj.cur=this.value;hud()">${Object.keys(CUR).map(c=>`<option ${c===S.proj.cur?'selected':''}>${c}</option>`).join('')}</select></div>${field('Funding source (optional)','src',S.proj)}${field('Source wallet (optional)','wallet',S.proj)}</div><p><button class="btn blue sm" onclick="loadModal()">Load saved project</button></p>`;
+ if(st===2){h+=`<label>How many organizations participated?</label><input type="number" min="1" max="15" style="max-width:160px" value="${S.orgs.length||''}" onchange="setOrgs(+this.value)">`;
+  S.orgs.forEach((o,i)=>h+=`<div class="card"><h3>Organization ${i+1}</h3><div class="g2"><div><label>Name</label><input value="${esc(o.name)}" oninput="S.orgs[${i}].name=this.value"></div><div><label>Number of developers</label><input type="number" min="1" max="30" value="${o.devs.length||''}" onchange="setDevs(${i},+this.value)"></div><div><label>Treasury wallet (optional)</label><input value="${esc(o.wallet)}" oninput="S.orgs[${i}].wallet=this.value"></div><div><label>Funding tx hash (optional)</label><input value="${esc(o.tx)}" oninput="S.orgs[${i}].tx=this.value"></div></div></div>`)}
+ if(st===3)S.orgs.forEach((o,i)=>{h+=`<h3>${esc(o.name||'Organization '+(i+1))}</h3>`;o.devs.forEach((d,j)=>{h+=`<div class="card"><div class="g2"><div><label>Developer name</label><input value="${esc(d.name)}" oninput="S.orgs[${i}].devs[${j}].name=this.value;hud()"></div><div><label>Activity</label><div class="lv">${Object.entries(LV).map(([k,[t,c]])=>`<button class="${d.lvl===k?'s':''}" style="${d.lvl===k?'background:'+c:''}" onclick="dv(${i},${j},'lvl','${k}')">${t}</button>`).join('')}</div></div><div><label>Impact quality</label>${[1,2,3,4,5].map(n=>`<button class="st ${d.q>=n?'on':''}" aria-label="${n} stars" onclick="dv(${i},${j},'q',${n})">★</button>`).join('')}</div><div><label>Evidence link or commit (optional)</label><input value="${esc(d.ev)}" oninput="S.orgs[${i}].devs[${j}].ev=this.value"></div><div><label>Wallet (optional)</label><input value="${esc(d.wallet)}" oninput="S.orgs[${i}].devs[${j}].wallet=this.value"></div><div><label><input type="checkbox" style="width:auto" ${d.crit?'checked':''} onchange="dv(${i},${j},'crit',this.checked)"> Owns a critical module (x1.15)</label></div></div></div>`})});
+ if(st===4){h+=`<table><tr><th>Organization</th><th>Developers</th><th>Active</th><th>Avg stars</th><th></th></tr>${S.orgs.map((o,i)=>`<tr><td>${esc(o.name)}</td><td>${o.devs.length}</td><td>${o.devs.filter(d=>d.lvl==='active').length}</td><td>${o.devs.length?(o.devs.reduce((t,d)=>t+d.q,0)/o.devs.length).toFixed(1):'–'}</td><td><button class="btn sm blue" onclick="S.step=3;go()">Edit</button></td></tr>`).join('')}</table>`}
+ if(st===5)h+=`<p>Ready to split <b>${CUR[S.proj.cur][0]}${(+S.proj.fund).toLocaleString('en-IN')}</b> among ${S.orgs.length} organizations. A block will be mined and added to the ledger.</p><p style="text-align:center"><button class="btn gold" style="font-size:26px;padding:14px 30px" onclick="distribute()">DISTRIBUTE FUNDS</button></p>`;
+ h+=`<div style="display:flex;justify-content:space-between;margin-top:12px"><span>${st>1?'<button class="btn blue" onclick="back()">Back</button>':''}</span><span>${st<5?'<button class="btn" onclick="next()">Next</button>':''}${S.res?'<button class="btn blue" onclick="S.view=\'results\';go()">Results</button>':''}</span></div></div>`;return h}
+function dv(i,j,k,v){S.orgs[i].devs[j][k]=v;hud();go()}
+async function distribute(){S.err=validate();if(S.err.length){S.step=4;return go()}
+ $('#ov').style.display='grid';const r=compute(S.orgs,+S.proj.fund,S.proj.cur);
+ const txs=r.devs.map(x=>({org:S.orgs[x.o].name,dev:x.d.name,amt:x.amt,wallet:x.d.wallet||'',ev:x.d.ev||''}));
+ const [b]=await Promise.all([mine(txs),new Promise(r=>setTimeout(r,1400))]);S.chain.push(b);S.res=r;S.view='results';S.tab='map';S.sel=null;$('#ov').style.display='none';go()}
+
+/* ===== RESULTS ===== */
+const prov=o=>o.tx?`<span class="badge onc">On-chain verified</span>`:`<span class="badge src">Source verified</span>`;
+function results(){const r=S.res,tabs=[['map','Village Map'],['pay','Payouts'],['ledger','Ledger'],['wi','What-If'],['rep','Report']];
+ return `<div class="panel"><div class="tabs">${tabs.map(([k,t])=>`<button class="btn ${S.tab===k?'on':''}" onclick="S.tab='${k}';go()">${t}</button>`).join('')}<button class="btn blue" onclick="S.view='wizard';S.step=3;go()" style="margin-left:auto">Edit and re-run</button></div><div class="pop">${({map:mapTab,pay:payTab,ledger:ledgerTab,wi:wiTab,rep:repTab})[S.tab]()}</div></div>`}
+function mapTab(){const r=S.res,N=r.os.length,mx=Math.max(...r.devs.map(x=>x.score))||1,cx=500,cy=500,R=250;let g='',nodes='';
+ r.os.forEach((o,i)=>{const a=-Math.PI/2+2*Math.PI*i/N,ox=cx+R*Math.cos(a),oy=cy+R*Math.sin(a),dim=S.sel!==null&&S.sel!==i?'dim':'',sz=30+56*Math.sqrt(o.share),n=o.devs.length;
+  g+=`<g class="${dim}"><line x1="${cx}" y1="${cy}" x2="${ox}" y2="${oy}" stroke="${o.tx?'#3fd24a':'#ffd24a'}" stroke-width="${3+14*o.share}" stroke-opacity=".35" stroke-linecap="round"/><line class="flow" x1="${cx}" y1="${cy}" x2="${ox}" y2="${oy}" stroke="${o.tx?'#1c8a28':'#b87a00'}" stroke-width="${2+8*o.share}" stroke-dasharray="${o.tx?'3 9':'10 10'}" stroke-linecap="round"/></g>`;
+  const spread=Math.min(Math.PI*.95,.3*n);let br='';
+  o.devs.forEach((x,k)=>{const ang=a+(n>1?(k-(n-1)/2)*spread/(n-1):0),len=40+75*x.score/mx,th=1.5+5*x.score/mx,sx=ox+sz*.4*Math.cos(ang),sy=oy+sz*.4*Math.sin(ang),ex=ox+(sz*.4+len)*Math.cos(ang),ey=oy+(sz*.4+len)*Math.sin(ang);
+   const tip=`${esc(x.d.name)}|${LV[x.d.lvl][0]} · ${x.d.q}★${x.d.crit?' · critical':''}|Score ${x.score.toFixed(2)} · ${fmt(x.amt)} · ${(x.amt/r.F*100).toFixed(2)}%|Inferred`;
+   br+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#6b3f16" stroke-width="${th}" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="${6+3*x.score/mx}" fill="${LV[x.d.lvl][1]}" stroke="#2b1809" stroke-width="2.5" data-tip="${tip}" tabindex="0" aria-label="${esc(x.d.name)}, ${LV[x.d.lvl][0]}, ${fmt(x.amt)}"/>`});
+  const crown=o.rank<=3?`<path d="M${ox-12} ${oy-sz*.55-14}l5 8 7-11 7 11 5-8-2 14h-20z" fill="${['#f5b81c','#c0c6cc','#c27a3a'][o.rank-1]}" stroke="#2b1809" stroke-width="2.5"/>`:'';
+  const hue=['#c9573a','#3a7fc9','#8a4fb5','#2f9d6a','#c98a14'][i%5];
+  nodes+=`<g class="${dim}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(o.name)}, rank ${o.rank}, ${fmt(o.amt)}" onclick="S.sel=S.sel===${i}?null:${i};go()" data-tip="${esc(o.name)}|${n} developers · rank ${o.rank}${o.tied?' (tied)':''}|${fmt(o.amt)} · ${(o.share*100).toFixed(2)}%|${o.tx?'On-chain verified':'Source verified'}">${br}
+   <rect x="${ox-sz/2}" y="${oy-sz*.3}" width="${sz}" height="${sz*.7}" rx="5" fill="${hue}" stroke="#2b1809" stroke-width="4"/><path d="M${ox-sz/2-5} ${oy-sz*.3}L${ox} ${oy-sz*.75}L${ox+sz/2+5} ${oy-sz*.3}z" fill="#8a5a2a" stroke="#2b1809" stroke-width="4" stroke-linejoin="round"/><rect x="${ox-sz*.12}" y="${oy+sz*.02}" width="${sz*.24}" height="${sz*.38}" rx="3" fill="#2b1809"/>${crown}
+   <text x="${ox}" y="${oy+sz*.7+16}" text-anchor="middle" class="lil" font-size="17" fill="#fff" stroke="#2b1809" stroke-width="4" paint-order="stroke">${esc(cut(o.name,18))}</text><text x="${ox}" y="${oy+sz*.7+33}" text-anchor="middle" class="lil" font-size="13" fill="#ffe27a" stroke="#2b1809" stroke-width="3.5" paint-order="stroke">${n} devs · ${fmt(o.amt)}</text></g>`});
+ const hall=`<g><rect x="440" y="450" width="120" height="85" rx="6" fill="#b8b2a6" stroke="#2b1809" stroke-width="5"/><rect x="425" y="430" width="36" height="105" fill="#9e988c" stroke="#2b1809" stroke-width="5"/><rect x="539" y="430" width="36" height="105" fill="#9e988c" stroke="#2b1809" stroke-width="5"/><path d="M420 430l23-30 23 30zM534 430l23-30 23 30z" fill="#c9573a" stroke="#2b1809" stroke-width="4"/><path d="M475 535v-40a25 25 0 0 1 50 0v40z" fill="#2b1809"/><rect x="415" y="548" width="170" height="30" rx="8" fill="#d9402f" stroke="#2b1809" stroke-width="4"/><text x="500" y="570" text-anchor="middle" class="lil" font-size="19" fill="#fff" stroke="#2b1809" stroke-width="4" paint-order="stroke">${esc(cut(S.proj.name,16))}</text></g>`;
+ return `<div class="mapw"><svg id="map" viewBox="0 0 1000 1000" role="img" aria-label="Village map of organizations and developers">${g}${hall}${nodes}</svg></div><p style="font-size:13px"><button class="btn sm blue" onclick="resetView()">Reset view</button> Scroll to zoom, drag to pan, click an organization to focus. Gold line = source verified, green = on-chain tx supplied. Token colors: gold active, green moderate, blue low, grey participated. Branch length shows developer score. On-chain status needs a real transaction hash.</p>`}
+function payTab(){const r=S.res,rows=[...r.os].sort((a,b)=>a.rank-b.rank),mx=rows[0].amt||1;
+ const meter=r.maxShare>.5?['Risky','#d9402f']:r.gini<.3?['Balanced','#58b82f']:['Concentrated','#e0a010'];
+ let off=0;const cols=['#f5b81c','#58b82f','#2f86d6','#b455d6','#d9402f','#2f9d6a','#c9573a'],circ=2*Math.PI*60;
+ const donut=`<svg viewBox="0 0 160 160" width="180"><g transform="rotate(-90 80 80)">${rows.map((o,i)=>{const l=o.share*circ,s=`<circle cx="80" cy="80" r="60" fill="none" stroke="${cols[i%7]}" stroke-width="30" stroke-dasharray="${l} ${circ-l}" stroke-dashoffset="${-off}"/>`;off+=l;return s}).join('')}</g><circle cx="80" cy="80" r="75" fill="none" stroke="#2b1809" stroke-width="3"/><circle cx="80" cy="80" r="45" fill="none" stroke="#2b1809" stroke-width="3"/></svg>`;
+ return `${r.maxShare>.5?`<div class="warn">One organization holds more than half of the pool. Check the inputs for balance.</div>`:''}<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div>${donut}</div><div style="flex:1;min-width:240px"><b>Fairness meter</b><div class="bar"><i style="width:${Math.min(100,r.gini*100+8)}%;background:${meter[1]}"></i></div><b style="color:${meter[1]}">${meter[0]}</b> (concentration ${(r.gini*100).toFixed(0)}/100)<br><span style="font-size:13px">Score = activity x quality x critical bonus. Org share = sum of its developers. Every developer gets at least 2% of an equal split. Payouts sum exactly to ${fmt(r.F)}.</span></div></div>
+ <h3>Leaderboard</h3>${rows.map((o,i)=>`<details class="card"><summary><b>#${o.rank}${o.tied?' tied':''} ${esc(o.name)}</b> · ${o.devs.length} devs · avg ${o.avgQ.toFixed(1)}★ · ${(o.share*100).toFixed(1)}% · <b>${fmt(o.amt)}</b> ${prov(o)}<div class="bar"><i style="width:${o.amt/mx*100}%"></i></div><div style="display:flex;height:8px;margin-top:3px">${Object.keys(LV).map(k=>{const c=o.devs.filter(x=>x.d.lvl===k).length;return c?`<i style="flex:${c};background:${LV[k][1]}"></i>`:''}).join('')}</div></summary><table><tr><th>Developer</th><th>Level</th><th>Stars</th><th>Score</th><th>Payout</th></tr>${o.devs.map(x=>`<tr><td>${esc(x.d.name)}${x.d.crit?' (critical)':''}</td><td>${LV[x.d.lvl][0]}</td><td>${x.d.q}</td><td>${x.score.toFixed(2)}</td><td>${fmt(x.amt)} <span class="badge inf">Inferred</span></td></tr>`).join('')}</table></details>`).join('')}
+ <button class="btn" onclick="expCSV()">Export CSV</button><button class="btn blue" onclick="expJSON()">Export JSON</button><button class="btn gold" onclick="saveProj()">Save project</button>`}
+function ledgerTab(){return `<button class="btn" onclick="doVerify()">Verify chain</button><button class="btn red" onclick="tamper()">${S.tamper?'Undo tamper test':'Tamper test'}</button><div id="vr"></div>${[...S.chain].reverse().map(b=>`<div class="blk"><b class="lil" style="font-size:18px">Block ${b.index}</b> · ${b.txs.length} payouts · nonce ${b.nonce}<br>Hash: <code>${b.hash.slice(0,20)}…</code> <button class="btn sm" onclick="cp('${b.hash}')">Copy</button><br>Previous: <code>${b.prev.slice(0,20)}…</code><br>Merkle root: <code>${b.merkle.slice(0,20)}…</code><br>${b.ts} <span class="badge inf">Inferred</span> <span class="badge src">Source verified</span></div>`).join('')}`}
+async function doVerify(){const i=await verifyChain();$('#vr').innerHTML=i<0?`<div class="ok">Chain intact. All ${S.chain.length} block(s) check out.</div>`:`<div class="err">Tampering detected at block ${i}.</div>`}
+function tamper(){const b=S.chain.at(-1);b.txs[0].amt+=S.tamper?-1:1;S.tamper=!S.tamper;go()}
+function wiTab(){const r=S.res;if(r.os.length<2)return `<p>Add at least two organizations to run a withdrawal simulation.</p>`;
+ let h=`<label>Organization that leaves</label><select id="wis" style="max-width:300px">${r.os.map(o=>`<option value="${o.i}" ${S.wi===o.i?'selected':''}>${esc(o.name)}</option>`).join('')}</select><button class="btn red" onclick="S.wi=+$('#wis').value;go()">WITHDRAW THIS ORGANIZATION</button>`;
+ if(S.wi===null||!r.os[S.wi])return h+`<p>Pick an organization to see who absorbs its share and how risky the loss is. The real ledger is not changed.</p>`;
+ const w=r.os[S.wi],sim=compute(S.orgs.filter((_,i)=>i!==S.wi),+S.proj.fund,S.proj.cur),lost=w.score/r.total,cl=w.devs.filter(x=>x.d.crit).length,ct=r.devs.filter(x=>x.d.crit).length,
+ risk=Math.min(100,Math.round(lost*70+cl/Math.max(1,ct)*30)),vd=risk<30?['Low','#58b82f']:risk<60?['Elevated','#e0a010']:['Severe','#d9402f'];
+ let cum=0,bus=0;[...r.os].sort((a,b)=>b.score-a.score).some(o=>{cum+=o.score;bus++;return cum/r.total>.5});
+ return h+`<div class="card"><b>Work lost:</b> ${(lost*100).toFixed(1)}% of platform score · <b>Critical owners lost:</b> ${cl} of ${ct} · <b>Bus factor:</b> ${bus} org(s) hold over half the work<div class="bar" style="margin:6px 0"><i style="width:${risk}%;background:${vd[1]}"></i></div><b style="color:${vd[1]}">Maintenance risk ${risk}/100: ${vd[0]}</b></div><table><tr><th>Organization</th><th>Now</th><th>After</th></tr>${sim.os.map(o=>{const c=r.os.find(x=>x.name===o.name&&x.i!==S.wi)||r.os[0];return`<tr><td>${esc(o.name)}</td><td>${fmt(c.amt)}</td><td><b>${fmt(o.amt)}</b> <span class="badge inf">Inferred</span></td></tr>`}).join('')}</table>`}
+function repTab(){const r=S.res,b=S.chain.at(-1),ev=r.devs.filter(x=>x.d.ev);
+ return `<h2>${esc(S.proj.name)}: payout report</h2><p>Pool ${fmt(r.F)}${S.proj.src?' from '+esc(S.proj.src):''} · ${r.os.length} organizations · ${r.devs.length} developers.<br>Formula: score = activity (1 / 0.6 / 0.3 / 0.1) x quality (0.6 to 1.6) x critical 1.15; floor 2% of equal split; largest-remainder rounding.</p>
+ <table><tr><th>Org</th><th>Rank</th><th>Share</th><th>Payout</th></tr>${[...r.os].sort((a,b)=>a.rank-b.rank).map(o=>`<tr><td>${esc(o.name)}</td><td>${o.rank}</td><td>${(o.share*100).toFixed(2)}%</td><td>${fmt(o.amt)}</td></tr>`).join('')}</table>
+ <h3>Developers</h3><table><tr><th>Developer</th><th>Org</th><th>Level</th><th>Payout</th></tr>${r.devs.map(x=>`<tr><td>${esc(x.d.name)}</td><td>${esc(S.orgs[x.o].name)}</td><td>${LV[x.d.lvl][0]} ${x.d.q}★</td><td>${fmt(x.amt)}</td></tr>`).join('')}</table>
+ <h3>Evidence</h3>${ev.length?`<table>${ev.map(x=>`<tr><td>${esc(x.d.name)}</td><td>${esc(x.d.ev)}</td><td>${fmt(x.amt)}</td></tr>`).join('')}</table>`:'<p>No evidence links entered.</p>'}
+ <h3>Ledger</h3><p style="word-break:break-all">Block ${b.index} hash <code>${b.hash}</code><br>Merkle root <code>${b.merkle}</code></p><p style="font-size:13px"><span class="badge src">Source verified</span> entered by organizer · <span class="badge inf">Inferred</span> computed by the engine · <span class="badge onc">On-chain verified</span> only when a tx hash was supplied. Use Export, then PDF to save this page.</p>`}
+
+/* ===== EXPORT / MODAL ===== */
+let mAct=null;
+function modal(t,txt,btn,act){$('#mt').textContent=t;$('#mx').value=txt;$('#mok').textContent=btn;mAct=act;$('#modal').style.display='grid'}
+function modalOk(){if(mAct)mAct($('#mx').value);else{$('#mx').select();navigator.clipboard?.writeText($('#mx').value).catch(()=>document.execCommand('copy'))}}
+const cp=t=>navigator.clipboard?.writeText(t);
+function expCSV(){const r=S.res;modal('Payout CSV (copy)','org,developer,level,stars,score,amount,wallet,evidence\n'+r.devs.map(x=>[S.orgs[x.o].name,x.d.name,x.d.lvl,x.d.q,x.score.toFixed(4),x.amt/10**CUR[S.proj.cur][1],x.d.wallet,x.d.ev].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'Copy')}
+function expJSON(){const r=S.res;modal('EVM payout manifest (copy)',JSON.stringify({merkleRoot:S.chain.at(-1).merkle,currency:S.proj.cur,payouts:r.devs.map(x=>({wallet:x.d.wallet,amount:x.amt,orgId:x.o,devId:x.j}))},null,1),'Copy')}
+function saveProj(){modal('Project file (copy and keep)',JSON.stringify({proj:S.proj,orgs:S.orgs,chain:S.chain}),'Copy')}
+function loadModal(){modal('Paste a saved project','','Load',t=>{try{const o=JSON.parse(t);S.proj=o.proj;S.orgs=o.orgs;S.chain=o.chain||[];S.res=S.chain.length?compute(S.orgs,+S.proj.fund,S.proj.cur):null;$('#modal').style.display='none';go()}catch(e){alert_('That text is not a valid project file.')}})}
+function alert_(m){S.err=[m];$('#modal').style.display='none';go()}
+
+/* ===== MAP INTERACTION ===== */
+let vb={x:0,y:0,w:1000,h:1000};const resetView=()=>{vb={x:0,y:0,w:1000,h:1000};applyVb()};
+function applyVb(){const m=$('#map');if(m)m.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+function initMap(){const m=$('#map');if(!m)return;applyVb();let drag=null;
+ m.onwheel=e=>{e.preventDefault();const p=m.getBoundingClientRect(),f=e.deltaY<0?.85:1.18,nw=Math.min(2000,Math.max(200,vb.w*f)),k=nw/vb.w,mx=vb.x+(e.clientX-p.left)/p.width*vb.w,my=vb.y+(e.clientY-p.top)/p.height*vb.h;vb={x:mx-(mx-vb.x)*k,y:my-(my-vb.y)*k,w:nw,h:vb.h*k};applyVb()};
+ m.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y}};
+ m.onpointermove=e=>{const t=e.target.closest('[data-tip]'),tp=$('#tip');if(t){const [a,b,c,d]=t.dataset.tip.split('|');tp.innerHTML=`<b>${a}</b><br>${b}<br>${c}<br><i>${d}</i>`;tp.style.display='block';tp.style.left=Math.min(innerWidth-270,e.clientX+14)+'px';tp.style.top=e.clientY+14+'px'}else tp.style.display='none';
+  if(drag&&e.buttons){const p=m.getBoundingClientRect();vb.x=drag.vx-(e.clientX-drag.x)/p.width*vb.w;vb.y=drag.vy-(e.clientY-drag.y)/p.height*vb.h;applyVb()}};
+ m.onpointerleave=()=>{drag=null;$('#tip').style.display='none'};m.onpointerup=()=>drag=null}
+
+/* ===== RENDER ===== */
+function go(){hud();$('#app').innerHTML=S.view==='results'&&S.res?results():view();if(S.view==='results'&&S.tab==='map')initMap()}
+go();
+</script></body></html>
