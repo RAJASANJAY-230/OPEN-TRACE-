@@ -1,35 +1,73 @@
-# OPEN TRACE
-**Every Contribution Counts. Every Distribution Is Transparent.**
+# OpenTrace
 
-OPEN TRACE is an open-source contribution intelligence and blockchain fund distribution platform where organisers manually record projects, participating organisations, developer work profiles, and scoring assessments, verify distribution mathematics on a trusted backend, and settle approved payouts via MetaMask and the `OpenTraceDistribution` Solidity smart contract on Ethereum Sepolia.
+**Trace open-source project dependencies and follow publicly documented treasury transfers with transparent provenance.**
 
-## Environment Variables
+## Problem
 
-Configure via `.env` or deployment secrets (see `.env.example`):
+Open-source projects can depend on many packages, and public funding can pass through multiple wallets before reaching contributors. It can be difficult to understand these relationships, follow the movement of funds, and distinguish verified information from inferred connections.
 
-- `PORT`: Express server port (default `3000`).
-- `APP_URL`: Public application URL.
-- `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`: Optional external Supabase connection. When not configured, the trusted Express backend persists records in `.data/opentrace-db.json` (starting completely empty).
+## Solution
 
-## Gemini AI (Free Tier)
+OpenTrace brings project dependency information and publicly documented treasury-transfer information into one interface. It helps users inspect dependency relationships, explore a funding trail, and understand the evidence behind each displayed connection.
 
-- Set `OPEN_TRACE_GEMINI_API_KEY` in your local `.env` file or deployment secrets. Keep this key server-side; do not add it to frontend variables.
-- The backend defaults to `gemini-3.5-flash-lite`, a cost-efficient Gemini model with free-tier availability. Google may change free-tier eligibility and quotas by project, model, and account.
-- The app applies conservative local request pacing (5 requests/minute per server process) to reduce bursts. This is not a promise of Google's quota and cannot restore a Google daily quota after it has been exhausted.
-- If Google returns `429 RESOURCE_EXHAUSTED`, check the exact project and model in [Google AI Studio Usage](https://aistudio.google.com/usage). If the daily allowance is exhausted, wait for the reset; code changes cannot bypass Google's quota.
+## Core Workflow
 
-## Local Setup & Commands
+1. Search for or import an open-source project.
+2. Inspect its package dependency graph.
+3. Select a publicly documented treasury or funding source.
+4. Explore the available transfer trail from the source wallet to the treasury and onward to contributors.
+5. Review the provenance label attached to each relationship.
 
-```bash
-npm install
-npm run dev      # Starts Express + Vite on http://localhost:3000
-npm run lint     # TypeScript check
-npm run build    # Production Vite build
-npm run test     # Runs automated contribution, financial, MetaMask & contract tests
-```
+## Provenance Labels
 
-## Smart Contracts (`contracts/`)
+- **On-chain verified** — supported by available on-chain transaction data.
+- **Source verified** — supported by a publicly documented source.
+- **Inferred** — a relationship inferred from available information and not presented as verified.
 
-- `contracts/OpenTraceDistribution.sol`: OpenZeppelin-secured escrow and manifest-committed payout contract (`createDistribution`, `fundDistribution`, `approveDistribution`, `executeDistribution`, `executeBatch`, `cancelDistribution`, `refundUnusedFunds`).
-- `contracts/OpenTraceTestToken.sol`: Sepolia test ERC-20 token (`OTINR`) for testing without real monetary value.
-- Deploy both contracts to **Ethereum Sepolia (Chain ID `11155111`)** using Hardhat/Foundry/Remix, then enter the deployed contract and token addresses in **Settings** or **MetaMask & Blockchain**.
+OpenTrace should clearly distinguish verified evidence from inferred relationships.
+
+## Intended Users
+
+- Open-source project maintainers
+- Researchers investigating project dependencies
+- Contributors and community members
+- People reviewing publicly documented project funding
+
+## Technology
+
+Add the technologies actually used by this repository, for example:
+- Frontend: [actual framework]
+- Backend: [actual backend, or “None”]
+- Data sources: [actual sources]
+- Blockchain support: [actual networks, or “Not connected”]
+
+## Current Implementation
+
+List only features that work in the current version:
+- [Implemented feature]
+- [Implemented feature]
+- [Implemented feature]
+
+## Limitations and Assumptions
+
+- OpenTrace uses publicly available information.
+- A displayed relationship is not automatically proof of ownership or intent.
+- Inferred relationships are labeled as inferred.
+- Missing or unavailable data may prevent a complete trace.
+- [Add any other real limitations of your implementation.]
+
+## Run Locally
+
+Provide the exact commands required by this repository.
+
+## Project Vertical
+
+[Write the exact challenge vertical/persona selected for your submission.]
+
+## How the Solution Works
+
+[Explain how the app obtains data, processes it, and presents the results. Describe the actual implementation.]
+
+## Assumptions
+
+[List the assumptions made by your solution.]
